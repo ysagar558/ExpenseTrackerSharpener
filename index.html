@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</head>
+<body>
+    <form onsubmit="handleFormSubmit(event)">
+        <label for="amount">Choose expenseamount:</label>
+        <input type="number" id="amount"name="amount">
+        <label for="description">Choose description:</label>
+        <input type="text"id="description"name="description">
+        <label for="category">choose category:</label>
+        <select name="category" id="category">
+            <option value="fuel">Fuel</option>
+            <option value="movie">Movie</option>
+            <option value="food">Food</option>
+            <option value="house">HouseRent</option>
+        </select>
+        <button type="submit">Add Expense</button>
+    </form>
+    <ul></ul>
+</body>
+<script>
+document.addEventListener("DOMContentLoaded", initialize);
+
+function initialize() {
+    
+
+    const usersList = JSON.parse(localStorage.getItem("usersList")) || [];
+    for (let i = 0; i < usersList.length; i++)
+    {
+        display(usersList[i]);
+
+    }
+    sessionStorage.removeItem("editId");
+        
+
+    }
+function handleFormSubmit(event) { 
+    event.preventDefault();
+    const amount = event.target.amount.value;
+    const description = event.target.description.value;
+    const category = event.target.category.value;
+    const userDetails = {
+        amount, description, category
+    };
+    const usersList = JSON.parse(localStorage.getItem("usersList")) || [];
+    console.log(usersList);
+    const editId = sessionStorage.getItem("editId");
+    if (editId)
+    {
+        update(usersList, editId, userDetails);
+    }
+    else
+    {
+        add(usersList, userDetails);
+    }
+    localStorage.setItem("usersList", JSON.stringify(usersList));
+    
+
+        
+
+    }
+
+    
+function display(data) {
+    const ul = document.querySelector("ul");
+    const li = document.createElement("li");
+    li.textContent = data.amount + " " + data.description + " " + data.category;
+    li.id = data.id;
+    ul.appendChild(li);
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteData(data.id, li));
+    li.appendChild(deleteButton);
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => editData(data));
+    li.appendChild(editButton);
+
+}
+
+function deleteData(id,li) {
+    const usersList = JSON.parse(localStorage.getItem("usersList"));
+    let updatedUsersList = [];
+    for (const user of usersList) {
+        if (user.id != id)
+        {
+            updatedUsersList.push(user);
+        }
+    }
+    localStorage.setItem("usersList", JSON.stringify(updatedUsersList));
+    li.remove();
+        
+    
+}
+    
+function editData(data) {
+    const amountInput = document.querySelector("#amount");
+    const descriptionInput = document.querySelector("#description");
+    const categoryInput = document.querySelector("#category");
+    amountInput.value = data.amount;
+    descriptionInput.value = data.description;
+    categoryInput.value = data.category;
+    sessionStorage.setItem("editId", data.id);
+    const submitBtn = document.querySelector("button[type=submit]");
+    submitBtn.textContent = "Update";
+
+}
+function update(usersList, editId, userDetails) {
+    for (let i = 0; i < usersList.length; i++) {
+        if (usersList[i].id == editId) {
+            usersList[i].amount = userDetails.amount;
+            usersList[i].description = userDetails.description;
+            usersList[i].category = userDetails.category;
+        }
+    }
+    const li = document.getElementById(editId);
+    li.firstChild.textContent = userDetails.amount + " " + userDetails.description + " " + userDetails.category;
+    sessionStorage.removeItem("editId");
+    const submitBtn = document.querySelector("button[type=submit]");
+    submitBtn.textContent = "Submit";
+
+}
+function add(usersList, userDetails)
+{
+    //console.log(usersList);
+    // console.log(userDetails);
+    userDetails.id = Date.now();
+    usersList.push(userDetails);
+    display(userDetails);
+        
+    }
+
+</script>
+</html>
